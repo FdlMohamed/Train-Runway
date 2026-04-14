@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+<!--
+    templates/filter_type.html
+    Filter trips by train type – uses ElementTree.
+-->
+
+{% block title %}Filter by Type{% endblock %}
+{% block page_title %}Filter by Train Type{% endblock %}
+{% block page_subtitle %}Powered by xml.etree.ElementTree{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <h2>🚄 Select a Train Type</h2>
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="train_type">Train Type</label>
+                <select id="train_type" name="train_type" style="min-width:160px;" required>
+                    <option value="">— Choose a type —</option>
+                    {% for t in types %}
+                    <option value="{{ t }}" {% if t == type_sel %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit">Filter</button>
+        </div>
+    </form>
+</div>
+
+{% if request.method == 'POST' %}
+<div class="card">
+    <h2>Results</h2>
+    {% if results %}
+    <p class="results-count">
+        Found <strong>{{ results|length }}</strong>
+        <span class="badge badge-{{ type_sel }}">{{ type_sel }}</span> trip(s).
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Schedule</th>
+                <th>Type</th>
+                <th>Classes / Price</th>
+                <th>Days</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in results %}
+            <tr>
+                <td><strong>{{ t.code }}</strong></td>
+                <td>{{ t.departure }}</td>
+                <td>{{ t.arrival }}</td>
+                <td>{{ t.dep_time }} → {{ t.arr_time }}</td>
+                <td><span class="badge badge-{{ t.train_type }}">{{ t.train_type }}</span></td>
+                <td>
+                    <ul class="class-list">
+                        {% for cls in t.classes %}
+                        <li>
+                            <span class="class-tag {% if cls.type == 'VIP' %}vip{% endif %}">{{ cls.type }}</span>
+                            <span class="price">{{ cls.price }} DA</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td><span class="days">{{ t.days }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% elif type_sel %}
+    <div class="alert alert-info">No trips found for type "{{ type_sel }}".</div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

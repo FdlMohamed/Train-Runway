@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+<!--
+    templates/index.html
+    Home page: overview and quick-access cards for each feature.
+-->
+
+{% block title %}Home{% endblock %}
+{% block page_title %}Algerian Railway – Trip Management System{% endblock %}
+{% block page_subtitle %}Search, filter, and explore train trips parsed directly from XML{% endblock %}
+
+{% block content %}
+
+<!-- Quick-access feature cards -->
+<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; margin-bottom:28px;">
+
+    <a href="/search_code" style="text-decoration:none;">
+        <div class="card" style="text-align:center; cursor:pointer; transition:box-shadow 0.15s;"
+             onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.14)'"
+             onmouseout="this.style.boxShadow=''">
+            <div style="font-size:2em;">🔍</div>
+            <h3 style="margin:10px 0 6px; color:#2c5282;">Search by Code</h3>
+            <p style="font-size:0.85em; color:#718096;">Look up a trip by its code (e.g. T101). Uses <strong>DOM</strong> API.</p>
+        </div>
+    </a>
+
+    <a href="/filter_cities" style="text-decoration:none;">
+        <div class="card" style="text-align:center; cursor:pointer; transition:box-shadow 0.15s;"
+             onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.14)'"
+             onmouseout="this.style.boxShadow=''">
+            <div style="font-size:2em;">🗺️</div>
+            <h3 style="margin:10px 0 6px; color:#2c5282;">Filter by Cities</h3>
+            <p style="font-size:0.85em; color:#718096;">Select departure and/or arrival city. Uses <strong>ElementTree</strong>.</p>
+        </div>
+    </a>
+
+    <a href="/filter_type" style="text-decoration:none;">
+        <div class="card" style="text-align:center; cursor:pointer; transition:box-shadow 0.15s;"
+             onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.14)'"
+             onmouseout="this.style.boxShadow=''">
+            <div style="font-size:2em;">🚄</div>
+            <h3 style="margin:10px 0 6px; color:#2c5282;">Filter by Type</h3>
+            <p style="font-size:0.85em; color:#718096;">Filter by Normal, Rapid, Coradia or Express. Uses <strong>ElementTree</strong>.</p>
+        </div>
+    </a>
+
+    <a href="/filter_price" style="text-decoration:none;">
+        <div class="card" style="text-align:center; cursor:pointer; transition:box-shadow 0.15s;"
+             onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.14)'"
+             onmouseout="this.style.boxShadow=''">
+            <div style="font-size:2em;">💰</div>
+            <h3 style="margin:10px 0 6px; color:#2c5282;">Filter by Price</h3>
+            <p style="font-size:0.85em; color:#718096;">Find trips within your budget. Uses <strong>ElementTree</strong>.</p>
+        </div>
+    </a>
+
+    <a href="/stats" style="text-decoration:none;">
+        <div class="card" style="text-align:center; cursor:pointer; transition:box-shadow 0.15s;"
+             onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.14)'"
+             onmouseout="this.style.boxShadow=''">
+            <div style="font-size:2em;">📊</div>
+            <h3 style="margin:10px 0 6px; color:#2c5282;">Statistics</h3>
+            <p style="font-size:0.85em; color:#718096;">Cheapest / priciest per line, trips per type. Uses <strong>ElementTree</strong>.</p>
+        </div>
+    </a>
+
+</div>
+
+<!-- Technical info box -->
+<div class="card">
+    <h2>Technical Architecture</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>XML API Used</th>
+                <th>Reason</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Search trip by code</td>
+                <td><span class="badge badge-Rapid">xml.dom.minidom</span></td>
+                <td>Full DOM tree traversal to retrieve every node of the matching trip</td>
+            </tr>
+            <tr>
+                <td>Filter by cities / type / price</td>
+                <td><span class="badge badge-Coradia">ElementTree</span></td>
+                <td>Lightweight, efficient XPath-style queries for batch filtering</td>
+            </tr>
+            <tr>
+                <td>Statistics</td>
+                <td><span class="badge badge-Coradia">ElementTree</span></td>
+                <td>Iterates all &lt;line&gt; and &lt;trip&gt; elements to compute min/max/counts</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+<!--
+    templates/stats.html
+    Statistics page – all data computed with xml.etree.ElementTree.
+-->
+
+{% block title %}Statistics{% endblock %}
+{% block page_title %}Trip Statistics{% endblock %}
+{% block page_subtitle %}Cheapest / most expensive trip per line · Trips per train type · All computed with xml.etree.ElementTree{% endblock %}
+
+{% block content %}
+
+<!-- =====================================================================
+     SECTION 1 – Trips per train type
+     ===================================================================== -->
+<div class="card">
+    <h2>📊 Number of Trips per Train Type</h2>
+    <table style="max-width:420px;">
+        <thead>
+            <tr>
+                <th>Train Type</th>
+                <th>Number of Trips</th>
+                <th>Share</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set total = type_counts.values()|sum %}
+            {% for t_type, count in type_counts|dictsort %}
+            <tr>
+                <td><span class="badge badge-{{ t_type }}">{{ t_type }}</span></td>
+                <td><strong>{{ count }}</strong></td>
+                <td>
+                    <!-- Simple visual bar -->
+                    {% set pct = (count / total * 100)|round(1) %}
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <div style="
+                            height:10px;
+                            width:{{ (count / total * 160)|int }}px;
+                            background:#4299e1;
+                            border-radius:5px;">
+                        </div>
+                        <span style="font-size:0.85em; color:#718096;">{{ pct }}%</span>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            <tr style="background:#f7faff; font-weight:600;">
+                <td>Total</td>
+                <td>{{ total }}</td>
+                <td>100%</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- =====================================================================
+     SECTION 2 – Per-line cheapest / most expensive trip
+     ===================================================================== -->
+<div class="card">
+    <h2>🏷️ Cheapest &amp; Most Expensive Trip per Line</h2>
+    <p style="font-size:0.85em; color:#718096; margin-bottom:14px;">
+        Comparison is based on the minimum class price (Economy) for cheapest,
+        and maximum class price (VIP / Economy) for most expensive.
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Line</th>
+                <th>Route</th>
+                <th>Trips</th>
+                <th>Cheapest Trip</th>
+                <th>Min Price (DA)</th>
+                <th>Most Expensive Trip</th>
+                <th>Max Price (DA)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line_code, info in line_stats|dictsort %}
+            <tr>
+                <td><strong>{{ line_code }}</strong></td>
+                <td>{{ info.route }}</td>
+                <td>{{ info.num_trips }}</td>
+
+                <!-- Cheapest trip -->
+                <td>
+                    <strong>{{ info.cheapest.code }}</strong>
+                    <span style="display:block; font-size:0.8em; color:#718096;">
+                        {{ info.cheapest.dep_time }} → {{ info.cheapest.arr_time }}
+                    </span>
+                    <span class="badge badge-{{ info.cheapest.train_type }}" style="margin-top:3px;">
+                        {{ info.cheapest.train_type }}
+                    </span>
+                </td>
+                <td class="price">{{ info.cheapest.min_price }} DA</td>
+
+                <!-- Most expensive trip -->
+                <td>
+                    <strong>{{ info.priciest.code }}</strong>
+                    <span style="display:block; font-size:0.8em; color:#718096;">
+                        {{ info.priciest.dep_time }} → {{ info.priciest.arr_time }}
+                    </span>
+                    <span class="badge badge-{{ info.priciest.train_type }}" style="margin-top:3px;">
+                        {{ info.priciest.train_type }}
+                    </span>
+                </td>
+                <td class="price">{{ info.priciest.max_price }} DA</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

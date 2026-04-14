@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+<!--
+    templates/filter_cities.html
+    Filter trips by departure and/or arrival city – uses ElementTree.
+-->
+
+{% block title %}Filter by Cities{% endblock %}
+{% block page_title %}Filter by Departure / Arrival City{% endblock %}
+{% block page_subtitle %}Powered by xml.etree.ElementTree{% endblock %}
+
+{% block content %}
+
+<!-- Filter form -->
+<div class="card">
+    <h2>🗺️ Select Cities</h2>
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="departure">Departure City</label>
+                <select id="departure" name="departure" style="min-width:160px;">
+                    <option value="">— Any —</option>
+                    {% for city in departures %}
+                    <option value="{{ city }}"
+                        {% if city == dep_sel %}selected{% endif %}>
+                        {{ city }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="arrival">Arrival City</label>
+                <select id="arrival" name="arrival" style="min-width:160px;">
+                    <option value="">— Any —</option>
+                    {% for city in arrivals %}
+                    <option value="{{ city }}"
+                        {% if city == arr_sel %}selected{% endif %}>
+                        {{ city }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit">Filter</button>
+        </div>
+    </form>
+</div>
+
+<!-- Results -->
+{% if request.method == 'POST' %}
+    <div class="card">
+        <h2>Results</h2>
+
+        {% if results %}
+        <p class="results-count">
+            Found <strong>{{ results|length }}</strong> trip(s)
+            {% if dep_sel %}from <strong>{{ dep_sel }}</strong>{% endif %}
+            {% if arr_sel %}to <strong>{{ arr_sel }}</strong>{% endif %}.
+        </p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Departure</th>
+                    <th>Arrival</th>
+                    <th>Schedule</th>
+                    <th>Type</th>
+                    <th>Classes / Price</th>
+                    <th>Days</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in results %}
+                <tr>
+                    <td><strong>{{ t.code }}</strong></td>
+                    <td>{{ t.departure }}</td>
+                    <td>{{ t.arrival }}</td>
+                    <td>{{ t.dep_time }} → {{ t.arr_time }}</td>
+                    <td><span class="badge badge-{{ t.train_type }}">{{ t.train_type }}</span></td>
+                    <td>
+                        <ul class="class-list">
+                            {% for cls in t.classes %}
+                            <li>
+                                <span class="class-tag {% if cls.type == 'VIP' %}vip{% endif %}">{{ cls.type }}</span>
+                                <span class="price">{{ cls.price }} DA</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                    <td><span class="days">{{ t.days }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-info">No trips match the selected criteria.</div>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% endblock %}

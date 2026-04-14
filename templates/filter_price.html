@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+<!--
+    templates/filter_price.html
+    Filter trips by maximum price – uses ElementTree.
+-->
+
+{% block title %}Filter by Price{% endblock %}
+{% block page_title %}Filter by Maximum Price{% endblock %}
+{% block page_subtitle %}Shows all trips with at least one class within your budget – Powered by xml.etree.ElementTree{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <h2>💰 Enter Your Maximum Budget</h2>
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="max_price">Maximum Price (DA)</label>
+                <input type="number" id="max_price" name="max_price"
+                       value="{{ max_price if max_price != '' else '' }}"
+                       min="0" step="50"
+                       placeholder="e.g. 1200"
+                       style="width:180px;"
+                       required/>
+            </div>
+            <button type="submit">Find Trips</button>
+        </div>
+    </form>
+</div>
+
+{% if error %}
+<div class="alert alert-error">⚠️ {{ error }}</div>
+{% endif %}
+
+{% if request.method == 'POST' and not error %}
+<div class="card">
+    <h2>Results</h2>
+    {% if results %}
+    <p class="results-count">
+        Found <strong>{{ results|length }}</strong> trip(s) with economy price
+        ≤ <strong>{{ max_price }} DA</strong>, sorted cheapest first.
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Departure</th>
+                <th>Arrival</th>
+                <th>Schedule</th>
+                <th>Type</th>
+                <th>Classes / Price</th>
+                <th>Days</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in results %}
+            <tr>
+                <td><strong>{{ t.code }}</strong></td>
+                <td>{{ t.departure }}</td>
+                <td>{{ t.arrival }}</td>
+                <td>{{ t.dep_time }} → {{ t.arr_time }}</td>
+                <td><span class="badge badge-{{ t.train_type }}">{{ t.train_type }}</span></td>
+                <td>
+                    <ul class="class-list">
+                        {% for cls in t.classes %}
+                        <li>
+                            <span class="class-tag {% if cls.type == 'VIP' %}vip{% endif %}">{{ cls.type }}</span>
+                            <span class="price">{{ cls.price }} DA</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td><span class="days">{{ t.days }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info">
+        No trips found with a price ≤ {{ max_price }} DA.
+        Try raising your budget!
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

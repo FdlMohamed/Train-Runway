@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+<!--
+    templates/search_code.html
+    Search a trip by its code – results fetched via xml.dom.minidom (DOM API).
+-->
+
+{% block title %}Search by Code{% endblock %}
+{% block page_title %}Search Trip by Code{% endblock %}
+{% block page_subtitle %}Powered by xml.dom.minidom (DOM API){% endblock %}
+
+{% block content %}
+
+<!-- Search form -->
+<div class="card">
+    <h2>🔍 Enter a Trip Code</h2>
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="code">Trip Code (e.g. T101, T202, T1201)</label>
+                <input type="text" id="code" name="code"
+                       value="{{ code }}"
+                       placeholder="T101"
+                       style="width:200px;"
+                       required/>
+            </div>
+            <button type="submit">Search</button>
+        </div>
+    </form>
+</div>
+
+<!-- Error message -->
+{% if error %}
+<div class="alert alert-error">⚠️ {{ error }}</div>
+{% endif %}
+
+<!-- Trip detail result -->
+{% if trip %}
+<div class="card">
+    <h2>✅ Trip Details – {{ trip.code }}</h2>
+    <p style="font-size:0.85em; color:#718096; margin-bottom:12px;">
+        Data retrieved via <strong>xml.dom.minidom</strong> DOM traversal.
+    </p>
+
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Trip Code</label>
+            <div class="val">{{ trip.code }}</div>
+        </div>
+        <div class="detail-item">
+            <label>Line</label>
+            <div class="val">{{ trip.line }}</div>
+        </div>
+        <div class="detail-item">
+            <label>Departure City</label>
+            <div class="val">{{ trip.departure }}</div>
+        </div>
+        <div class="detail-item">
+            <label>Arrival City</label>
+            <div class="val">{{ trip.arrival }}</div>
+        </div>
+        <div class="detail-item">
+            <label>Departure Time</label>
+            <div class="val">{{ trip.dep_time }}</div>
+        </div>
+        <div class="detail-item">
+            <label>Arrival Time</label>
+            <div class="val">{{ trip.arr_time }}</div>
+        </div>
+        <div class="detail-item">
+            <label>Train Type</label>
+            <div class="val">
+                <span class="badge badge-{{ trip.train_type }}">
+                    {{ trip.train_type }}
+                </span>
+            </div>
+        </div>
+        <div class="detail-item">
+            <label>Operating Days</label>
+            <div class="val days">{{ trip.days }}</div>
+        </div>
+    </div>
+
+    <!-- Classes and prices -->
+    <div style="margin-top:20px;">
+        <label style="font-size:0.78em; text-transform:uppercase; letter-spacing:.05em; color:#a0aec0;">
+            Classes &amp; Prices
+        </label>
+        <table style="margin-top:8px; width:auto;">
+            <thead>
+                <tr>
+                    <th>Class</th>
+                    <th>Price (DA)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cls in trip.classes %}
+                <tr>
+                    <td>
+                        <span class="class-tag {% if cls.type == 'VIP' %}vip{% endif %}">
+                            {{ cls.type }}
+                        </span>
+                    </td>
+                    <td class="price">{{ cls.price }} DA</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
